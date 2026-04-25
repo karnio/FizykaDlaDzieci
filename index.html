@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Fizyka dla dzieci ✨</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      background: linear-gradient(135deg, #a2d9ff, #efb0ff);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      color: #1e3c72;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 20px 0;
+      text-shadow: 2px 2px 0 white;
+      text-align: center;
+    }
+    /* Menu z kafelkami */
+    .menu {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      max-width: 800px;
+      width: 100%;
+      margin: 20px 0;
+    }
+    .tile {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 40px;
+      padding: 25px 20px;
+      width: 160px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .tile:hover { transform: translateY(-5px); box-shadow: 0 20px 30px rgba(0,0,0,0.15); }
+    .tile.locked { opacity: 0.6; }
+    .tile-icon { font-size: 3.5rem; }
+    .tile-title { font-size: 1.3rem; font-weight: bold; }
+    .tile-status {
+      font-size: 0.9rem;
+      background: gold;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-top: 5px;
+    }
+    .lock-icon { font-size: 2rem; margin-top: 5px; }
+    /* Sekcje lekcji (ukryte domyślnie) */
+    .lesson {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 50px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+    }
+    .lesson.active { display: block; }
+    .back-btn {
+      background: white;
+      border: none;
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 10px 25px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      display: inline-block;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      font-family: inherit;
+    }
+    /* Okno do wpisania hasła */
+    .password-box {
+      background: rgba(0,0,0,0.1);
+      padding: 15px;
+      border-radius: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 30px;
+    }
+    .password-box input {
+      font-size: 1.3rem;
+      padding: 10px;
+      border-radius: 20px;
+      border: 2px solid white;
+      background: white;
+    }
+    .password-box button {
+      font-size: 1.3rem;
+      padding: 10px 20px;
+      border-radius: 25px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      font-family: inherit;
+    }
+    .hidden { display: none; }
+    /* Animacje chmurek i samolotu (przeniesione z oryginału) – tutaj wycięte dla zwięzłości, ale należy je zostawić */
+    /* WAŻNE: Wklej dokładnie te same style co w Twojej animacji samolotu! */
+    /* ... (tutaj wstaw cały blok <style> z poprzedniego kodu samolotu, od .clouds do końca) */
+    /* Dla zachowania czytelności pomijam, ale w finalnej wersji muszą być */
+  </style>
+</head>
+<body>
+  <h1>🧪 Fizyka dla 6‑latka</h1>
+  <p style="font-size:1.3rem; margin-bottom:10px;">Wybierz lekcję:</p>
+
+  <!-- MENU GŁÓWNE -->
+  <div class="menu" id="mainMenu">
+    <div class="tile" onclick="showLesson('plane')">
+      <span class="tile-icon">✈️</span>
+      <div class="tile-title">Samolot</div>
+      <div class="tile-status">🟢 Darmowa</div>
+    </div>
+
+    <div class="tile locked" id="tile-rocket" onclick="unlockPrompt('rocket')">
+      <span class="tile-icon">🚀</span>
+      <div class="tile-title">Rakieta</div>
+      <div class="lock-icon">🔒</div>
+      <div class="tile-status">💎 Premium</div>
+    </div>
+
+    <div class="tile locked" id="tile-magnet" onclick="unlockPrompt('magnet')">
+      <span class="tile-icon">🧲</span>
+      <div class="tile-title">Magnes</div>
+      <div class="lock-icon">🔒</div>
+      <div class="tile-status">💎 Premium</div>
+    </div>
+  </div>
+
+  <!-- OKNO HASŁA (do odblokowania) -->
+  <div id="unlockBox" class="password-box hidden">
+    <span style="font-size:1.2rem;">🔑 Podaj hasło, aby odblokować lekcję:</span>
+    <input type="text" id="passwordInput" placeholder="Hasło">
+    <button onclick="checkPassword()">OK</button>
+    <button onclick="document.getElementById('unlockBox').classList.add('hidden')">✖</button>
+    <p id="unlockMsg" style="color:red; margin-top:5px;"></p>
+  </div>
+
+  <!-- Miejsce na treść lekcji (dynamicznie ładowane) -->
+  <div id="lessonContainer"></div>
+
+  <script>
+    // Prosta "baza" haseł (docelowo zastąpisz serwerem)
+    const passwords = {
+      'rocket': 'fizyka123',
+      'magnet': 'magnes456'
+    };
+    let currentRequestedLesson = '';
+
+    // Funkcja próby odblokowania
+    function unlockPrompt(lessonId) {
+      // Jeśli już odblokowana, po prostu pokaż
+      if (localStorage.getItem('unlocked_'+lessonId) === 'true') {
+        showLesson(lessonId);
+        return;
+      }
+      currentRequestedLesson = lessonId;
+      document.getElementById('unlockBox').classList.remove('hidden');
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('unlockMsg').innerText = '';
+      document.getElementById('passwordInput').focus();
+    }
+
+    function checkPassword() {
+      const input = document.getElementById('passwordInput').value.trim();
+      const msg = document.getElementById('unlockMsg');
+      if (passwords[currentRequestedLesson] === input) {
+        // Odblokuj i zapamiętaj
+        localStorage.setItem('unlocked_'+currentRequestedLesson, 'true');
+        document.getElementById('unlockBox').classList.add('hidden');
+        // Usuń kłódkę z kafelka
+        const tile = document.getElementById('tile-'+currentRequestedLesson);
+        if (tile) {
+          tile.classList.remove('locked');
+          tile.querySelector('.lock-icon').innerHTML = '';
+          tile.querySelector('.tile-status').innerHTML = '✅ Odblokowana';
+        }
+        showLesson(currentRequestedLesson);
+      } else {
+        msg.innerText = '❌ Nieprawidłowe hasło. Spróbuj jeszcze raz!';
+      }
+    }
+
+    // Załaduj treść lekcji (w prawdziwym projekcie – osobny plik HTML lub ajax)
+    function showLesson(lessonId) {
+      // Ukryj menu główne i pokaż kontener lekcji
+      document.getElementById('mainMenu').style.display = 'none';
+      document.getElementById('unlockBox').classList.add('hidden');
+      
+      const container = document.getElementById('lessonContainer');
+      container.innerHTML = ''; // wyczyść
+      
+      if (lessonId === 'plane') {
+        // Tutaj wklej DOKŁADNIE cały kod animacji samolotu (bez <html>, tylko body)
+        // Dla przykładu wstawiam placeholder – w finalnej wersji podmienisz na pełną treść
+        container.innerHTML = `
+          <div class="lesson active">
+            <button class="back-btn" onclick="goBack()">← Powrót</button>
+            <h2>✈️ Dlaczego samolot lata?</h2>
+            <!-- TUTAJ WKLEJ CAŁY KOD SWOJEJ ANIMACJI Z SAMOLOTEM (od <div class="container"> ... do końca) -->
+            <p style="text-align:center; padding:40px;">(Tu będzie Twoja animacja samolotu – wklej ją później)</p>
+          </div>`;
+      } else if (lessonId === 'rocket') {
+        container.innerHTML = `
+          <div class="lesson active">
+            <button class="back-btn" onclick="goBack()">← Powrót</button>
+            <h2>🚀 Jak leci rakieta?</h2>
+            <p style="font-size:1.4rem; text-align:center;">Tu wkrótce animacja rakiety! 🚀</p>
+          </div>`;
+      } else if (lessonId === 'magnet') {
+        container.innerHTML = `
+          <div class="lesson active">
+            <button class="back-btn" onclick="goBack()">← Powrót</button>
+            <h2>🧲 Czemu magnes przyciąga?</h2>
+            <p style="font-size:1.4rem; text-align:center;">Wkrótce fascynujący magnes! 🧲</p>
+          </div>`;
+      }
+      
+      // Przewiń na górę
+      window.scrollTo(0,0);
+    }
+
+    function goBack() {
+      document.getElementById('mainMenu').style.display = 'flex';
+      document.getElementById('lessonContainer').innerHTML = '';
+      window.scrollTo(0,0);
+    }
+
+    // Na start sprawdź, które lekcje były odblokowane wcześniej
+    window.addEventListener('DOMContentLoaded', () => {
+      ['rocket','magnet'].forEach(id => {
+        if (localStorage.getItem('unlocked_'+id) === 'true') {
+          const tile = document.getElementById('tile-'+id);
+          if (tile) {
+            tile.classList.remove('locked');
+            const lockIcon = tile.querySelector('.lock-icon');
+            if (lockIcon) lockIcon.innerHTML = '';
+            const status = tile.querySelector('.tile-status');
+            if (status) status.innerHTML = '✅ Odblokowana';
+            // Dodaj event kliknięcia bezpośrednio
+            tile.onclick = function() { showLesson(id); };
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
