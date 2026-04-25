@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>✈️ Fizyka lotu – pełny kurs</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+      overflow-x: hidden;
+      padding: 0;
+      margin: 0;
+    }
+    .clouds {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .cloud {
+      position: absolute; background: white; border-radius: 50%; opacity: 0.8;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .cloud::before, .cloud::after { content: ''; position: absolute; background: white; border-radius: 50%; }
+    .cloud1 { width: 120px; height: 60px; top: 10%; left: -150px; animation: floatCloud 25s linear infinite; }
+    .cloud1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+    .cloud1::after { width: 80px; height: 80px; top: -40px; left: 50px; }
+    .cloud2 { width: 150px; height: 70px; top: 60%; left: -200px; animation: floatCloud 35s linear 5s infinite; }
+    .cloud2::before { width: 80px; height: 80px; top: -40px; left: 30px; }
+    .cloud2::after { width: 100px; height: 100px; top: -50px; left: 70px; }
+    .cloud3 { width: 100px; height: 50px; top: 30%; left: -100px; animation: floatCloud 20s linear 10s infinite; }
+    .cloud3::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+    .cloud3::after { width: 70px; height: 70px; top: -35px; left: 40px; }
+    @keyframes floatCloud { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 300px)); } }
+
+    .container {
+      position: relative; z-index: 10; max-width: 1000px; margin: 0 auto; padding: 15px;
+    }
+    h1, h2, h3 { color: #1e3c72; text-shadow: 2px 2px 0 white; }
+    button, .btn {
+      font-family: inherit; font-weight: bold; border: none; border-radius: 30px;
+      padding: 10px 20px; background: white; box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+      cursor: pointer; transition: 0.2s; color: #333; font-size: 1rem;
+    }
+    button:active, .btn:active { transform: scale(0.95); }
+
+    /* Nawigacja */
+    .toc {
+      background: rgba(255,255,255,0.4); backdrop-filter: blur(10px);
+      border-radius: 20px; padding: 15px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      position: sticky; top: 10px; z-index: 20;
+    }
+    .toc a {
+      background: white; padding: 8px 15px; border-radius: 20px;
+      text-decoration: none; color: #333; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: 0.2s;
+    }
+    .toc a:hover { background: #ffe082; }
+    /* Rozdziały */
+    .chapter {
+      background: rgba(255,255,255,0.35); backdrop-filter: blur(10px);
+      border-radius: 30px; padding: 20px; margin: 25px 0;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .chapter-title {
+      font-size: 2rem; margin-bottom: 15px; text-align: center;
+      background: rgba(255,255,255,0.6); border-radius: 25px; padding: 5px 15px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; align-items: center; }
+    .card {
+      background: rgba(255,255,255,0.25); border-radius: 20px;
+      padding: 15px; margin: 10px; flex: 1 1 250px;
+    }
+    input[type=range] { width: 100%; }
+    .slider-wrap { width: 100%; max-width: 300px; margin: 10px auto; }
+    /* Specjalne elementy */
+    .airfoil-box { position: relative; width: 250px; height: 120px; margin: 0 auto; background: rgba(255,255,255,0.2); border-radius: 20px; overflow: hidden; }
+    .airfoil-shape {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 200px; height: 60px; background: #fff8e1;
+      border-radius: 25% 75% 50% 50% / 40% 30% 60% 60%;
+      border: 3px solid #5d4037;
+    }
+    .air-particle {
+      position: absolute; font-size: 1.2rem; z-index: 3;
+    }
+    .vortex {
+      position: absolute; border: 3px dashed red; border-radius: 50%;
+      width: 25px; height: 25px; animation: spin 0.5s linear infinite; opacity: 0;
+    }
+    @keyframes spin { from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+
+    /* Widok sternika */
+    .plane-controls {
+      position: relative; width: 280px; height: 200px; margin: 0 auto;
+      background: rgba(255,255,255,0.25); border-radius: 25px; overflow: hidden;
+    }
+    .plane-sprite {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      font-size: 3rem; transition: transform 0.2s; z-index: 2;
+    }
+    .control-surface {
+      position: absolute; background: #ff9800; border-radius: 5px;
+      transform-origin: center;
+    }
+    .elevator { width: 30px; height: 12px; top: 20px; left: 50%; margin-left: -15px; }
+    .rudder { width: 12px; height: 30px; right: 15px; top: 50%; margin-top: -15px; }
+    .aileron-left { width: 15px; height: 8px; bottom: 30px; left: 35px; }
+    .aileron-right { width: 15px; height: 8px; bottom: 30px; right: 35px; }
+
+    /* Puzzle */
+    .puzzle-area {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px;
+    }
+    .plane-diagram {
+      position: relative; width: 200px; height: 160px;
+      background: rgba(255,255,255,0.4); border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .slot {
+      width: 80px; height: 30px; background: rgba(255,255,255,0.8);
+      border: 2px dashed white; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; font-size: 0.8rem;
+      position: absolute; transition: background 0.2s;
+    }
+    .slot.filled { background: #c8e6c9; border-color: #4CAF50; }
+    .piece {
+      background: white; border-radius: 15px; padding: 6px 12px; font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2); cursor: grab; user-select: none;
+      border: 2px solid #ccc; margin: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .toc { flex-direction: column; align-items: center; }
+      .chapter-title { font-size: 1.5rem; }
+      .airfoil-box { width: 220px; }
+      .plane-controls { width: 240px; }
+    }
+    @media (min-width: 900px) {
+      .flex-row { display: flex; gap: 20px; align-items: flex-start; }
+      .flex-row > div { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="clouds">
+  <div class="cloud cloud1"></div><div class="cloud cloud2"></div><div class="cloud cloud3"></div>
+</div>
+<div class="container">
+
+  <!-- SPIS TREŚCI -->
+  <nav class="toc">
+    <a href="#ch1">1. 4 siły</a>
+    <a href="#ch2">2. Skrzydło</a>
+    <a href="#ch3">3. Kąt natarcia</a>
+    <a href="#ch4">4. Sterowanie</a>
+    <a href="#ch5">5. Symulator</a>
+    <a href="#ch6">6. Ćwiczenia</a>
+  </nav>
+
+  <!-- ROZDZIAŁ 1 -->
+  <div class="chapter" id="ch1">
+    <div class="chapter-title">💪 Cztery siły</div>
+    <div class="row">
+      <div style="background:rgba(255,255,255,0.8); border-radius:20px; padding:10px; text-align:center; width:120px;">
+        <span style="font-size:2.5rem;">⚡</span><br><b>CIĄG</b><br><small>Silnik pcha</small>
+      </div>
+      <div style="background:rgba(255,255,255,0.8); border-radius:20px; padding:10px; text-align:center; width:120px;">
+        <span style="font-size:2.5rem;">💨</span><br><b>OPÓR</b><br><small>Powietrze spowalnia</small>
+      </div>
+      <div style="background:rgba(255,255,255,0.8); border-radius:20px; padding:10px; text-align:center; width:120px;">
+        <span style="font-size:2.5rem;">🌍</span><br><b>GRAWITACJA</b><br><small>Ciągnie w dół</small>
+      </div>
+      <div style="background:rgba(255,255,255,0.8); border-radius:20px; padding:10px; text-align:center; width:120px;">
+        <span style="font-size:2.5rem;">🪽</span><br><b>NOŚNA</b><br><small>Unosi do góry</small>
+      </div>
+    </div>
+    <p style="text-align:center;">✅ Aby lecieć: ciąg &gt; opór, nośna &gt; grawitacja.</p>
+  </div>
+
+  <!-- ROZDZIAŁ 2 -->
+  <div class="chapter" id="ch2">
+    <div class="chapter-title">🪽 Profil skrzydła i ciśnienie</div>
+    <div class="flex-row">
+      <div class="card">
+        <div class="airfoil-box" style="height:100px;">
+          <div class="airfoil-shape" style="width:180px; height:45px;"></div>
+          <div class="air-particle" style="top:8px; left:-10px; animation: flyTop 1.2s linear infinite;">💨</div>
+          <div class="air-particle" style="top:65px; left:-10px; animation: flyBottom 1.8s linear infinite;">🌬️</div>
+        </div>
+        <p style="text-align:center; margin-top:10px;">💨 Gorą góra – szybciej → mniejsze ciśnienie<br>🌬️ Dół – wolniej → większe ciśnienie</p>
+      </div>
+      <div class="card">
+        <h3>Dlaczego tak się dzieje?</h3>
+        <p>Powietrze rozdziela się przy krawędzi natarcia. Górna droga jest dłuższa, więc cząsteczki muszą lecieć szybciej, żeby spotkać się z tymi z dołu. Szybszy przepływ = niższe ciśnienie (to odkrył Bernoulli).</p>
+        <p><strong>Większe ciśnienie pod spodem wypycha skrzydło do góry!</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZDZIAŁ 3 -->
+  <div class="chapter" id="ch3">
+    <div class="chapter-title">📐 Kąt natarcia i przeciągnięcie</div>
+    <div class="flex-row">
+      <div>
+        <div style="position:relative; width:260px; height:160px; margin:0 auto; background:rgba(255,255,255,0.2); border-radius:20px; overflow:hidden;">
+          <div id="angleWing" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(5deg); width:160px; height:30px; background:#ff9800; border-radius:12px; transition:transform 0.2s;"></div>
+          <div class="vortex" id="vortexA" style="top:20px; left:190px;"></div>
+          <div class="vortex" id="vortexB" style="top:90px; left:25px;"></div>
+        </div>
+        <div class="slider-wrap">
+          <span>Kąt: <span id="angleVal">5°</span></span>
+          <input type="range" id="angleSlider" min="-5" max="22" value="5" oninput="updateAngle()">
+        </div>
+        <p id="stallMsg" style="font-weight:bold; color:yellow;"></p>
+      </div>
+      <div class="card">
+        <h3>Co to jest przeciągnięcie?</h3>
+        <p>Gdy kąt natarcia jest za duży, powietrze nie może płynnie opływać górnej powierzchni – odrywa się! Tworzą się wiry, siła nośna gwałtownie spada i samolot opada.</p>
+        <p>Dlatego piloci muszą uważać, żeby nie zadzierać nosa za bardzo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZDZIAŁ 4: Sterowanie -->
+  <div class="chapter" id="ch4">
+    <div class="chapter-title">🕹️ Jak steruje się samolotem?</div>
+    <div class="flex-row">
+      <div class="card">
+        <div class="plane-controls">
+          <div class="plane-sprite" id="planeSprite">✈️</div>
+          <div class="control-surface elevator" id="elevator" style="transform:rotate(0deg);"></div>
+          <div class="control-surface rudder" id="rudder" style="transform:rotate(0deg);"></div>
+          <div class="control-surface aileron-left" id="aileronL" style="transform:rotate(0deg);"></div>
+          <div class="control-surface aileron-right" id="aileronR" style="transform:rotate(0deg);"></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:10px;">
+          <button onclick="changeControl('elevator',5)">⬆️ Nos w górę</button>
+          <button onclick="changeControl('elevator',-5)">⬇️ Nos w dół</button>
+          <button onclick="changeControl('aileron',5)">↩️ Przechył w lewo</button>
+          <button onclick="changeControl('aileron',-5)">↪️ Przechył w prawo</button>
+          <button onclick="changeControl('rudder',5)">⬅️ Ster w lewo</button>
+          <button onclick="changeControl('rudder',-5)">➡️ Ster w prawo</button>
+        </div>
+      </div>
+      <div class="card">
+        <ul style="list-style-type:none; padding:0;">
+          <li>🟠 <b>Statecznik poziomy (ster wysokości)</b> – pochyla nos w górę lub w dół.</li>
+          <li>🟠 <b>Lotki</b> – powodują przechył skrzydła w lewo/prawo, potrzebny do skrętu.</li>
+          <li>🟠 <b>Ster kierunku</b> – obraca nos w lewo/prawo, pomaga w zakrętach.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZDZIAŁ 5: Symulator -->
+  <div class="chapter" id="ch5">
+    <div class="chapter-title">🎮 Symulator lotu</div>
+    <div class="flex-row">
+      <div class="card" style="text-align:center;">
+        <div style="position:relative; width:200px; height:200px; background:rgba(255,255,255,0.2); border-radius:50%; margin:0 auto;">
+          <div id="simPlane" style="position:absolute; left:50%; bottom:50%; transform:translate(-50%,50%); font-size:2rem; transition:bottom 0.3s;">✈️</div>
+        </div>
+        <div class="slider-wrap">
+          <span>Moc silnika: <span id="simThrustVal">50%</span></span>
+          <input type="range" id="simThrust" min="0" max="100" value="50" oninput="updateSim()">
+        </div>
+        <p id="simStatus" style="font-weight:bold;">Lot poziomy</p>
+      </div>
+      <div class="card">
+        <div style="display:flex; gap:15px; justify-content:center;">
+          <div>⚡ Ciąg: <span id="simC">50%</span></div>
+          <div>💨 Opór: <span id="simD">30%</span></div>
+          <div>🔼 Nośna: <span id="simL">40%</span></div>
+          <div>🔽 Grawitacja: <span id="simG">40%</span></div>
+        </div>
+        <div style="margin-top:15px;">
+          <p>Wysokościomierz: <span id="altimeter">500</span> m</p>
+          <p>Prędkościomierz: <span id="speedometer">250</span> km/h</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZDZIAŁ 6: Ćwiczenia -->
+  <div class="chapter" id="ch6">
+    <div class="chapter-title">🧩 Ćwiczenia</div>
+    
+    <h3>Ułóż siły</h3>
+    <div class="puzzle-area">
+      <div class="plane-diagram" id="puzzleBoard">
+        <div class="slot" style="top:15px; left:50%; transform:translateX(-50%);" data-accept="ciąg">← ?</div>
+        <div class="slot" style="bottom:15px; right:15px;" data-accept="opór">→ ?</div>
+        <div class="slot" style="top:50%; left:10px; transform:translateY(-50%);" data-accept="grawitacja">↓ ?</div>
+        <div class="slot" style="top:50%; right:10px; transform:translateY(-50%);" data-accept="nośna">↑ ?</div>
+        <span style="font-size:2.5rem;">✈️</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+        <div class="piece" draggable="true" id="pieceCiąg">⚡ CIĄG</div>
+        <div class="piece" draggable="true" id="pieceOpór">💨 OPÓR</div>
+        <div class="piece" draggable="true" id="pieceNośna">🪽 NOŚNA</div>
+        <div class="piece" draggable="true" id="pieceGrawitacja">🌍 GRAWITACJA</div>
+      </div>
+      <p id="puzzleMsg" style="font-weight:bold;"></p>
+    </div>
+
+    <h3>Quiz – prawda czy fałsz?</h3>
+    <div id="quizContainer"></div>
+  </div>
+
+</div>
+
+<style>
+  @keyframes flyTop {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(140px, -12px); }
+    100% { transform: translate(280px, 0); }
+  }
+  @keyframes flyBottom {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(280px, 4px); }
+  }
+</style>
+
+<script>
+  // --- Kąt natarcia ---
+  function updateAngle() {
+    const angle = parseInt(document.getElementById('angleSlider').value);
+    document.getElementById('angleVal').innerText = angle + '°';
+    document.getElementById('angleWing').style.transform = `translate(-50%,-50%) rotate(${angle}deg)`;
+    const vA = document.getElementById('vortexA');
+    const vB = document.getElementById('vortexB');
+    const msg = document.getElementById('stallMsg');
+    if (angle > 15) {
+      vA.style.opacity = '1'; vB.style.opacity = '1';
+      msg.innerText = '🚨 Przeciągnięcie! Nośna spada.';
+    } else {
+      vA.style.opacity = '0'; vB.style.opacity = '0';
+      msg.innerText = '';
+    }
+  }
+
+  // --- Sterowanie ---
+  let elevatorAngle = 0, aileronAngle = 0, rudderAngle = 0;
+  function changeControl(type, delta) {
+    if (type === 'elevator') {
+      elevatorAngle = Math.min(20, Math.max(-20, elevatorAngle + delta));
+      document.getElementById('elevator').style.transform = `rotate(${elevatorAngle}deg)`;
+      document.getElementById('planeSprite').style.transform = `translate(-50%,-50%) rotate(${elevatorAngle*0.2}deg)`;
+    } else if (type === 'aileron') {
+      aileronAngle = Math.min(15, Math.max(-15, aileronAngle + delta));
+      document.getElementById('aileronL').style.transform = `rotate(${aileronAngle}deg)`;
+      document.getElementById('aileronR').style.transform = `rotate(${-aileronAngle}deg)`;
+    } else if (type === 'rudder') {
+      rudderAngle = Math.min(15, Math.max(-15, rudderAngle + delta));
+      document.getElementById('rudder').style.transform = `rotate(${rudderAngle}deg)`;
+    }
+  }
+
+  // --- Symulator ---
+  function updateSim() {
+    const thrust = parseInt(document.getElementById('simThrust').value);
+    document.getElementById('simThrustVal').innerText = thrust + '%';
+    const gravity = 40;
+    const drag = 25 + thrust * 0.2;
+    const lift = 30 + thrust * 0.5;
+    const netClimb = lift - gravity;
+    let altitudePercent = 50 + (thrust - 40) * 0.5;
+    altitudePercent = Math.min(85, Math.max(15, altitudePercent));
+    document.getElementById('simPlane').style.bottom = altitudePercent + '%';
+    document.getElementById('simC').innerText = thrust + '%';
+    document.getElementById('simD').innerText = Math.round(drag) + '%';
+    document.getElementById('simL').innerText = Math.round(lift) + '%';
+    document.getElementById('simG').innerText = gravity + '%';
+    const status = document.getElementById('simStatus');
+    if (netClimb > 3) status.innerText = '✅ Wznoszenie';
+    else if (netClimb < -3) status.innerText = '⚠️ Opadanie';
+    else status.innerText = '✈️ Lot poziomy';
+    document.getElementById('altimeter').innerText = Math.round(500 + netClimb * 10);
+    document.getElementById('speedometer').innerText = Math.round(200 + thrust * 2);
+  }
+
+  // --- Puzzle ---
+  (function() {
+    let correct = 0;
+    const pieces = document.querySelectorAll('.piece');
+    const slots = document.querySelectorAll('.slot');
+    pieces.forEach(p => {
+      p.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', e.target.id);
+        e.target.style.opacity = '0.5';
+      });
+      p.addEventListener('dragend', e => { e.target.style.opacity = '1'; });
+    });
+    slots.forEach(s => {
+      s.addEventListener('dragover', e => e.preventDefault());
+      s.addEventListener('drop', e => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        const piece = document.getElementById(id);
+        if (!piece) return;
+        const accept = s.dataset.accept;
+        const valid = (id === 'pieceCiąg' && accept==='ciąg') ||
+                      (id === 'pieceOpór' && accept==='opór') ||
+                      (id === 'pieceNośna' && accept==='nośna') ||
+                      (id === 'pieceGrawitacja' && accept==='grawitacja');
+        if (valid) {
+          s.classList.add('filled');
+          s.innerText = piece.innerText;
+          piece.style.display = 'none';
+          correct++;
+          if (correct === 4) {
+            document.getElementById('puzzleMsg').innerText = '🥳 Wszystkie siły na miejscu!';
+          }
+        }
+      });
+    });
+  })();
+
+  // --- Quiz ---
+  const quizData = [
+    { q: "Większa prędkość powietrza nad skrzydłem zwiększa siłę nośną.", answer: true },
+    { q: "Kąt natarcia 20 stopni jest bezpieczny dla lotu.", answer: false, explanation: "Przy takim kącie zwykle dochodzi do przeciągnięcia." },
+    { q: "Lotki służą do zmiany wysokości lotu.", answer: false, explanation: "Lotki przechylają skrzydła; do zmiany wysokości służy ster wysokości." },
+  ];
+  function buildQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    quizData.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.style.margin = '10px 0';
+      div.innerHTML = `<b>${idx+1}. ${item.q}</b><br>
+        <button class="btn" onclick="answerQuiz(this, true, ${item.answer})">✅ Prawda</button>
+        <button class="btn" onclick="answerQuiz(this, false, ${item.answer})">❌ Fałsz</button>
+        <span class="explanation" style="margin-left:10px;"></span>`;
+      container.appendChild(div);
+    });
+  }
+  function answerQuiz(btn, playerAnswer, correctAnswer) {
+    const expl = btn.parentElement.querySelector('.explanation');
+    if (playerAnswer === correctAnswer) {
+      btn.style.background = '#4CAF50'; btn.style.color = 'white';
+      expl.innerText = '✔️ Dobrze!';
+    } else {
+      btn.style.background = '#f44336'; btn.style.color = 'white';
+      const correctText = quizData.find(q => q.answer === correctAnswer)?.explanation || '';
+      expl.innerText = '❌ Spróbuj jeszcze raz. ' + correctText;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateAngle();
+    updateSim();
+    buildQuiz();
+  });
+</script>
+</body>
+</html>
